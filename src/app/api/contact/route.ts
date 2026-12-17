@@ -1,16 +1,8 @@
 import { NextResponse } from 'next/server'
 import { sendEmail } from '@/lib/notify'
+import { escapeHtml } from '@/lib/html'
 
 export const runtime = 'nodejs' // ensure Node runtime for form handling
-
-function escapeHtml(input: string): string {
-  return input
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;')
-}
 
 export async function POST(request: Request) {
   try {

@@ -16,6 +16,8 @@ export const LANGUAGE_KEYS = {
   HELP: 'Help',
   SIGN_IN: 'Sign In',
   SIGN_OUT: 'Sign Out',
+  MY_ORDERS: 'My Orders',
+  ADMIN: 'Admin',
   CART: 'Cart',
   WISHLIST: 'Wishlist',
 

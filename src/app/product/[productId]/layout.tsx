@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import { productCatalog } from '@/data/productData'
+import { getProductById } from '@/lib/products'
 
 export async function generateMetadata(
   { params }: { params: Promise<{ productId: string }> }
 ): Promise<Metadata> {
   const { productId } = await params
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-  const product = productCatalog.find(p => p.id === productId)
+  const product = await getProductById(productId)
 
   if (!product) {
     const title = 'Product Not Found | RajPickles'

@@ -14,19 +14,19 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
+  id            String         @id @default(cuid())
   name          String?
-  email         String?   @unique
+  email         String?        @unique
   emailVerified DateTime?
   image         String?
-  passwordHash  String?   // bcrypt hash; null for accounts created before passwords were stored
-  role          String    @default("customer") // "customer" or "admin"
+  passwordHash  String? // bcrypt hash; null for accounts created before passwords were stored
+  role          String         @default("customer") // "customer" or "admin"
   accounts      Account[]
   sessions      Session[]
   orders        Order[]
   wishlist      WishlistItem[]
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 }
 
 model Account {
@@ -65,46 +65,71 @@ model VerificationToken {
 }
 
 model Product {
-  id          String      @id @default(cuid())
-  name        String
-  description String
-  price       Float
-  stock       Int         @default(0)
-  images      String // JSON string of image URLs
-  category    String      // "pickle" or "other"
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  orderItems  OrderItem[]
-  wishlist    WishlistItem[]
+  id           String         @id @default(cuid()) // readable slug used in URLs, e.g. "pickle-mango-rai"
+  name         String
+  description  String
+  price        Float // price for one pack of `weight`
+  weight       String         @default("500g") // base pack weight the price is for
+  stock        Int            @default(0) // number of base-weight packs in stock
+  isComingSoon Boolean        @default(false)
+  images       String         @default("[]") // JSON array of image URLs
+  ingredients  String         @default("[]") // JSON array of ingredient names
+  shelfLife    String         @default("")
+  category     String // "pickle" or "dayToDay"
+  sortOrder    Int            @default(0) // display order in the shop
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  orderItems   OrderItem[]
+  wishlist     WishlistItem[]
 }
 
 model Order {
-  id        String      @id @default(cuid())
-  userId    String
-  user      User        @relation(fields: [userId], references: [id])
-  total     Float
-  status    String      @default("pending") // "pending", "paid", "shipped", "delivered"
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-  items     OrderItem[]
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  total         Float
+  status        String      @default("pending") // pending, confirmed, shipped, delivered, cancelled
+  paymentMethod String      @default("cash_on_delivery")
+  paidAt        DateTime? // when the cash was collected (set when the order is marked delivered)
+  customerName  String
+  customerEmail String
+  phone         String
+  addressLine1  String
+  addressLine2  String?
+  city          String
+  postcode      String
+  deliveryNotes String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
 }
 
 model OrderItem {
-  id              String  @id @default(cuid())
-  orderId         String
-  order           Order   @relation(fields: [orderId], references: [id])
-  productId       String
-  product         Product @relation(fields: [productId], references: [id])
-  quantity        Int
-  packagingNote   String?
+  id            String  @id @default(cuid())
+  orderId       String
+  order         Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product @relation(fields: [productId], references: [id])
+  productName   String // name when ordered, so old orders stay readable if the product changes
+  weight        String // chosen weight, e.g. "1kg"
+  quantity      Int
+  unitPrice     Float // price of one item of `weight` when ordered
+  lineTotal     Float
+  stockUnits    Int // packs taken from Product.stock; put back if the order is cancelled
+  packagingNote String?
+
+  @@index([orderId])
 }
 
 model WishlistItem {
-  id        String  @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
-  user      User    @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
   productId String
-  product   Product @relation(fields: [productId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
   createdAt DateTime @default(now())
 
   @@unique([userId, productId])
@@ -119,20 +144,20 @@ model Courier {
 }
 
 model Language {
-  id           String         @id @default(cuid())
-  code         String         @unique // e.g., "en-US", "hi-IN", "gu-IN"
-  name         String         // e.g., "English (US)", "Hindi", "Gujarati"
-  isDefault    Boolean        @default(false)
-  isActive     Boolean        @default(true)
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id            String         @id @default(cuid())
+  code          String         @unique // e.g., "en-US", "hi-IN", "gu-IN"
+  name          String // e.g., "English (US)", "Hindi", "Gujarati"
+  isDefault     Boolean        @default(false)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   languageTexts LanguageText[]
 }
 
 model LanguageText {
   id         String   @id @default(cuid())
-  textKey    String   // e.g., "DayToDayItems", "WelcomeMessage"
-  textValue  String   // The actual translated text
+  textKey    String // e.g., "DayToDayItems", "WelcomeMessage"
+  textValue  String // The actual translated text
   languageId String
   language   Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
   createdAt  DateTime @default(now())
@@ -143,12 +168,12 @@ model LanguageText {
 
 /// Stores customer requests to be notified when a product becomes available.
 model AvailabilitySubscription {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   productId String
   email     String?
   phone     String?
-  status    String   @default("pending") // pending, sent, failed, cancelled
-  createdAt DateTime @default(now())
+  status    String    @default("pending") // pending, sent, failed, cancelled
+  createdAt DateTime  @default(now())
   sentAt    DateTime?
 
   @@index([productId])

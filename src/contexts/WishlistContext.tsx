@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { ProductItem } from '@/data/productData'
+import type { ProductItem } from '@/types/product'
 
 export interface WishlistItem {
   id: string

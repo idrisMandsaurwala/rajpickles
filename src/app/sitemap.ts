@@ -1,14 +1,16 @@
 import type { MetadataRoute } from 'next'
-import { productCatalog } from '@/data/productData'
+import { getProducts } from '@/lib/products'
 
-export const revalidate = 86400
+// Built on each request from the database, so new products appear straight away
+export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 
   const staticRoutes = ['', '/shop', '/about', '/contact', '/help', '/wishlist', '/cart']
 
-  const productRoutes = productCatalog.map(p => `/product/${p.id}`)
+  const products = await getProducts()
+  const productRoutes = products.map(p => `/product/${p.id}`)
 
   const allRoutes = [
     ...staticRoutes.map((route) => ({

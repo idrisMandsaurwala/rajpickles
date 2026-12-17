@@ -1,0 +1,318 @@
+[
+  {
+    "id": "pickle-lemon-khajoor",
+    "name": "Lemon and Khajoor Achaar",
+    "description": "A unique blend of tangy lemon and sweet dates (khajoor) pickled with traditional spices. Perfect balance of sweet and sour flavors.",
+    "category": "pickle",
+    "price": 15.99,
+    "weight": "500g",
+    "stock": 20,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Fresh Lemons",
+      "Dates (Khajoor)",
+      "Mustard Oil",
+      "Red Chili Powder",
+      "Turmeric",
+      "Fenugreek Seeds"
+    ],
+    "shelfLife": "12 months"
+  },
+  {
+    "id": "pickle-mango-rai",
+    "name": "Mango Rai Achaar",
+    "description": "Traditional raw mango pickle with mustard seeds (rai). A classic North Indian delicacy with authentic flavors.",
+    "category": "pickle",
+    "price": 18.99,
+    "weight": "500g",
+    "stock": 15,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Raw Mango",
+      "Mustard Seeds",
+      "Mustard Oil",
+      "Red Chili Powder",
+      "Turmeric",
+      "Salt"
+    ],
+    "shelfLife": "12 months"
+  },
+  {
+    "id": "pickle-mango-methi",
+    "name": "Mango Methi Achaar",
+    "description": "Raw mango pickle enhanced with aromatic fenugreek leaves (methi). Rich in flavor and traditional taste.",
+    "category": "pickle",
+    "price": 17.99,
+    "weight": "500g",
+    "stock": 18,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Raw Mango",
+      "Fenugreek Leaves",
+      "Mustard Oil",
+      "Red Chili Powder",
+      "Turmeric",
+      "Nigella Seeds"
+    ],
+    "shelfLife": "12 months"
+  },
+  {
+    "id": "pickle-chundoo",
+    "name": "Chundoo",
+    "description": "Sweet and spicy ginger preserve, a traditional Gujarati delicacy. Perfect accompaniment with meals.",
+    "category": "pickle",
+    "price": 16.99,
+    "weight": "400g",
+    "stock": 12,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Fresh Ginger",
+      "Jaggery",
+      "Red Chili Powder",
+      "Mustard Seeds",
+      "Sesame Oil"
+    ],
+    "shelfLife": "10 months"
+  },
+  {
+    "id": "pickle-murabbo",
+    "name": "Murabbo",
+    "description": "Traditional fruit preserve made with seasonal fruits and aromatic spices. A sweet and tangy delicacy.",
+    "category": "pickle",
+    "price": 19.99,
+    "weight": "450g",
+    "stock": 8,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Seasonal Fruits",
+      "Sugar",
+      "Cardamom",
+      "Cinnamon",
+      "Cloves"
+    ],
+    "shelfLife": "8 months"
+  },
+  {
+    "id": "pickle-gorkeri",
+    "name": "Gorkeri",
+    "description": "Sweet and spicy baby mango pickle, a Gujarati specialty. Tender baby mangoes in a delicious spice blend.",
+    "category": "pickle",
+    "price": 14.99,
+    "weight": "500g",
+    "stock": 25,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Baby Mangoes",
+      "Jaggery",
+      "Red Chili Powder",
+      "Turmeric",
+      "Mustard Oil",
+      "Fenugreek"
+    ],
+    "shelfLife": "12 months"
+  },
+  {
+    "id": "pickle-garlic",
+    "name": "Garlic Achaar",
+    "description": "Spicy garlic pickle with robust flavors. Perfect for garlic lovers and adds punch to any meal.",
+    "category": "pickle",
+    "price": 13.99,
+    "weight": "400g",
+    "stock": 22,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Fresh Garlic",
+      "Mustard Oil",
+      "Red Chili Powder",
+      "Turmeric",
+      "Asafoetida",
+      "Salt"
+    ],
+    "shelfLife": "10 months"
+  },
+  {
+    "id": "pickle-mix-veggies",
+    "name": "Mix Veggies Achaar",
+    "description": "Assorted seasonal vegetables pickled with traditional spices. A medley of flavors in every bite.",
+    "category": "pickle",
+    "price": 16.99,
+    "weight": "500g",
+    "stock": 14,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Cauliflower",
+      "Carrots",
+      "Turnip",
+      "Mustard Oil",
+      "Mixed Spices",
+      "Vinegar"
+    ],
+    "shelfLife": "8 months"
+  },
+  {
+    "id": "pickle-green-chilli",
+    "name": "Green Chillie Achaar",
+    "description": "Fiery green chili pickle for spice enthusiasts. Made with fresh green chilies and aromatic spices.",
+    "category": "pickle",
+    "price": 12.99,
+    "weight": "400g",
+    "stock": 30,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Fresh Green Chilies",
+      "Mustard Oil",
+      "Fennel Seeds",
+      "Nigella Seeds",
+      "Salt",
+      "Turmeric"
+    ],
+    "shelfLife": "10 months"
+  },
+  {
+    "id": "pickle-avla",
+    "name": "Avla Achaar",
+    "description": "Traditional Indian gooseberry (amla) pickle rich in Vitamin C. A healthy and tangy pickle option.",
+    "category": "pickle",
+    "price": 17.99,
+    "weight": "500g",
+    "stock": 0,
+    "isComingSoon": true,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Fresh Amla",
+      "Mustard Oil",
+      "Fenugreek",
+      "Red Chili Powder",
+      "Turmeric",
+      "Salt"
+    ],
+    "shelfLife": "12 months"
+  },
+  {
+    "id": "daily-adrak-lassan-paste",
+    "name": "Adrak Lassan Paste",
+    "description": "Fresh ginger-garlic paste made daily. Essential ingredient for authentic Indian cooking.",
+    "category": "dayToDay",
+    "price": 8.99,
+    "weight": "200g",
+    "stock": 35,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Fresh Ginger",
+      "Fresh Garlic",
+      "Salt",
+      "Citric Acid"
+    ],
+    "shelfLife": "3 months (refrigerated)"
+  },
+  {
+    "id": "daily-biristo",
+    "name": "Biristo",
+    "description": "Traditional fried onion flakes, perfect for biryanis and curries. Adds authentic flavor and aroma.",
+    "category": "dayToDay",
+    "price": 11.99,
+    "weight": "150g",
+    "stock": 18,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Onions",
+      "Vegetable Oil",
+      "Salt"
+    ],
+    "shelfLife": "6 months"
+  },
+  {
+    "id": "daily-chicken-kaliyo",
+    "name": "Chicken Kaliyo",
+    "description": "Ready-to-eat spiced chicken curry. Traditional Gujarati-style preparation with authentic spices.",
+    "category": "dayToDay",
+    "price": 24.99,
+    "weight": "400g",
+    "stock": 10,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Chicken",
+      "Onions",
+      "Tomatoes",
+      "Ginger-Garlic",
+      "Traditional Spices",
+      "Oil"
+    ],
+    "shelfLife": "5 days (refrigerated)"
+  },
+  {
+    "id": "daily-mutton-kaliyo",
+    "name": "Mutton Kaliyo",
+    "description": "Premium mutton curry with rich spices. Slow-cooked to perfection with traditional Gujarati flavors.",
+    "category": "dayToDay",
+    "price": 29.99,
+    "weight": "400g",
+    "stock": 8,
+    "isComingSoon": false,
+    "images": [
+      "/api/placeholder/400/400",
+      "/api/placeholder/400/400"
+    ],
+    "ingredients": [
+      "Mutton",
+      "Onions",
+      "Tomatoes",
+      "Yogurt",
+      "Ginger-Garlic",
+      "Premium Spices",
+      "Ghee"
+    ],
+    "shelfLife": "5 days (refrigerated)"
+  }
+]

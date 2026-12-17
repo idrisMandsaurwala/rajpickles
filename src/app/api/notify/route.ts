@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { Prisma } from '@prisma/client'
 import prisma from '@/lib/prisma'
-import { productCatalog } from '@/data/productData'
 
 export const runtime = 'nodejs'
 
@@ -33,7 +32,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid phone' }, { status: 400 })
     }
 
-    const product = productCatalog.find(p => p.id === productId)
+    const product = await prisma.product.findUnique({ where: { id: productId }, select: { name: true } })
+    if (!product) {
+      return NextResponse.json({ error: 'Unknown product' }, { status: 404 })
+    }
 
     // Upsert-ish: avoid duplicate pending entries for the same product/email or product/phone
     const contactMatches: Prisma.AvailabilitySubscriptionWhereInput[] = []
@@ -56,7 +58,7 @@ export async function POST(req: Request) {
       data: { productId, email: email || null, phone: phone || null }
     })
 
-    return NextResponse.json({ success: true, productName: product?.name })
+    return NextResponse.json({ success: true, productName: product.name })
   } catch (err) {
     console.error('notify POST error', err)
     return NextResponse.json({ error: 'Server error' }, { status: 500 })

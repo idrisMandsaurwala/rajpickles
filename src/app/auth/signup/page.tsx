@@ -1,11 +1,15 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { validatePassword, PASSWORD_MIN_LENGTH } from '@/lib/validation'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { safeCallbackUrl, validatePassword, PASSWORD_MIN_LENGTH } from '@/lib/validation'
 
-export default function SignUp() {
+function SignUpForm() {
+  const searchParams = useSearchParams()
+  const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'))
+  const callbackQuery = callbackUrl === '/' ? '' : `callbackUrl=${encodeURIComponent(callbackUrl)}`
+  const signInHref = callbackQuery ? `/auth/signin?${callbackQuery}` : '/auth/signin'
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -56,7 +60,7 @@ export default function SignUp() {
       })
 
       if (response.ok) {
-        router.push('/auth/signin?message=Account created successfully')
+        router.push(`/auth/signin?registered=1${callbackQuery ? `&${callbackQuery}` : ''}`)
       } else {
         const data = await response.json()
         setError(data.message || 'Something went wrong')
@@ -76,7 +80,7 @@ export default function SignUp() {
         </h2>
         <p className="mt-2 text-center text-sm text-gray-600">
           Or{' '}
-          <Link href="/auth/signin" className="font-medium text-green-600 hover:text-green-500">
+          <Link href={signInHref} className="font-medium text-green-600 hover:text-green-500">
             sign in to your existing account
           </Link>
         </p>
@@ -187,7 +191,7 @@ export default function SignUp() {
 
             <div className="mt-6">
               <Link
-                href="/auth/signin"
+                href={signInHref}
                 className="w-full flex justify-center py-2 px-4 border border-green-600 rounded-md shadow-sm text-sm font-medium text-green-600 bg-white hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
               >
                 Sign in instead
@@ -197,5 +201,14 @@ export default function SignUp() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function SignUp() {
+  // useSearchParams needs a Suspense boundary in Next.js
+  return (
+    <Suspense fallback={null}>
+      <SignUpForm />
+    </Suspense>
   )
 }

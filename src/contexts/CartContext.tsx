@@ -1,7 +1,8 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { ProductItem } from '@/data/productData'
+import type { ProductItem } from '@/types/product'
+import { lineTotalFor, roundMoney, unitPriceFor } from '@/lib/pricing'
 
 export interface CartItem {
   id: string
@@ -15,6 +16,8 @@ export interface CartItem {
 
 interface CartContextType {
   cartItems: CartItem[]
+  /** False until the saved cart has been read from this browser */
+  isLoaded: boolean
   addToCart: (product: ProductItem, quantity: number, selectedWeight: string, packagingNote?: string) => void
   removeFromCart: (itemId: string) => void
   updateCartItemQuantity: (itemId: string, newQuantity: number) => void
@@ -40,6 +43,7 @@ interface CartProviderProps {
 
 export function CartProvider({ children }: CartProviderProps) {
   const [cartItems, setCartItems] = useState<CartItem[]>([])
+  const [isLoaded, setIsLoaded] = useState(false)
 
   // Load cart from localStorage on mount
   useEffect(() => {
@@ -51,21 +55,15 @@ export function CartProvider({ children }: CartProviderProps) {
         console.error('Error loading cart from localStorage:', error)
       }
     }
+    setIsLoaded(true)
   }, [])
 
-  // Save cart to localStorage whenever it changes
+  // Save cart to localStorage whenever it changes (not before it has been loaded,
+  // which would overwrite the saved cart with an empty one)
   useEffect(() => {
+    if (!isLoaded) return
     localStorage.setItem('rajpickles-cart', JSON.stringify(cartItems))
-  }, [cartItems])
-
-  const calculateItemPrice = (product: ProductItem, quantity: number, selectedWeight: string): number => {
-    const baseWeight = parseFloat(product.weight.replace(/[^\d.]/g, '')) / 1000 // Convert to kg
-    const selectedWeightKg = parseFloat(selectedWeight.replace(/[^\d.]/g, '')) / 
-      (selectedWeight.includes('kg') ? 1 : 1000) // Convert to kg if needed
-    
-    const multiplier = selectedWeightKg / baseWeight
-    return product.price * multiplier * quantity
-  }
+  }, [cartItems, isLoaded])
 
   const addToCart = (
     product: ProductItem, 
@@ -74,8 +72,8 @@ export function CartProvider({ children }: CartProviderProps) {
     packagingNote?: string
   ) => {
     const itemId = `${product.id}-${selectedWeight}`
-    const unitPrice = calculateItemPrice(product, 1, selectedWeight)
-    const totalPrice = calculateItemPrice(product, quantity, selectedWeight)
+    const unitPrice = unitPriceFor(product, selectedWeight)
+    const totalPrice = lineTotalFor(product, selectedWeight, quantity)
 
     const existingItemIndex = cartItems.findIndex(item => item.id === itemId)
 
@@ -85,7 +83,8 @@ export function CartProvider({ children }: CartProviderProps) {
       updatedItems[existingItemIndex] = {
         ...updatedItems[existingItemIndex],
         quantity: updatedItems[existingItemIndex].quantity + quantity,
-        totalPrice: updatedItems[existingItemIndex].totalPrice + totalPrice,
+        unitPrice,
+        totalPrice: roundMoney(unitPrice * (updatedItems[existingItemIndex].quantity + quantity)),
         packagingNote: packagingNote || updatedItems[existingItemIndex].packagingNote
       }
       setCartItems(updatedItems)
@@ -116,7 +115,7 @@ export function CartProvider({ children }: CartProviderProps) {
 
     setCartItems(prev => prev.map(item => {
       if (item.id === itemId) {
-        const newTotalPrice = item.unitPrice * newQuantity
+        const newTotalPrice = roundMoney(item.unitPrice * newQuantity)
         return {
           ...item,
           quantity: newQuantity,
@@ -136,7 +135,7 @@ export function CartProvider({ children }: CartProviderProps) {
   }
 
   const getTotalPrice = (): number => {
-    return cartItems.reduce((total, item) => total + item.totalPrice, 0)
+    return roundMoney(cartItems.reduce((total, item) => total + item.totalPrice, 0))
   }
 
   const isInCart = (productId: string): boolean => {
@@ -145,6 +144,7 @@ export function CartProvider({ children }: CartProviderProps) {
 
   const contextValue: CartContextType = {
     cartItems,
+    isLoaded,
     addToCart,
     removeFromCart,
     updateCartItemQuantity,

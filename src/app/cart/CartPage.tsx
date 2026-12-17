@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useCart } from '@/contexts/CartContext'
+import { formatPrice } from '@/lib/pricing'
 
 export default function CartPage() {
   const { 
@@ -15,27 +15,8 @@ export default function CartPage() {
     getTotalPrice 
   } = useCart()
 
-  const totalItems = useMemo(() => getTotalItems(), [cartItems])
-  const totalPrice = useMemo(() => getTotalPrice(), [cartItems])
-
-  const [isCheckingOut, setIsCheckingOut] = useState(false)
-
-  const handleCheckout = async () => {
-    setIsCheckingOut(true)
-    // Simulate checkout process
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    // TODO: Implement actual checkout logic
-    console.log('Processing checkout for items:', cartItems)
-    
-    setIsCheckingOut(false)
-    // For now, just show success message
-    alert('Order placed successfully! (Demo)')
-  }
-
-  const formatPrice = (price: number): string => {
-    return `$${price.toFixed(2)}`
-  }
+  const totalItems = getTotalItems()
+  const totalPrice = getTotalPrice()
 
   if (cartItems.length === 0) {
     return (
@@ -184,8 +165,8 @@ export default function CartPage() {
                   <span className="font-medium text-green-600">Free</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Tax</span>
-                  <span className="font-medium">Calculated at checkout</span>
+                  <span className="text-gray-600">Payment</span>
+                  <span className="font-medium">Cash on delivery</span>
                 </div>
                 <div className="border-t border-gray-200 pt-3">
                   <div className="flex justify-between">
@@ -198,13 +179,12 @@ export default function CartPage() {
               </div>
 
               <div className="space-y-3">
-                <button
-                  onClick={handleCheckout}
-                  disabled={isCheckingOut}
-                  className="w-full bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                <Link
+                  href="/checkout"
+                  className="w-full bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors text-center block"
                 >
-                  {isCheckingOut ? 'Processing...' : 'Proceed to Checkout'}
-                </button>
+                  Proceed to Checkout
+                </Link>
                 
                 <Link
                   href="/shop"
@@ -221,7 +201,7 @@ export default function CartPage() {
                     <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span>Secure checkout</span>
+                    <span>Pay in cash when your order arrives</span>
                   </div>
                   <div className="flex items-center justify-center space-x-2 text-sm text-gray-600">
                     <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

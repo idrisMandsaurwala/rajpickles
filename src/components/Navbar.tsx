@@ -30,7 +30,15 @@ export default function Navbar() {
   }
 
   const accountControl = status === 'loading' ? null : session?.user ? (
-    <div className="flex items-center space-x-3">
+    <div className="flex flex-wrap items-center gap-3">
+      <Link href="/orders" onClick={closeMenu} className="text-sm hover:text-green-200 transition-colors">
+        {getText('MY_ORDERS')}
+      </Link>
+      {session.user.role === 'admin' && (
+        <Link href="/admin/orders" onClick={closeMenu} className="text-sm hover:text-green-200 transition-colors">
+          {getText('ADMIN')}
+        </Link>
+      )}
       <span className="hidden lg:inline text-sm text-green-100" title={session.user.email ?? undefined}>
         {session.user.name || session.user.email}
       </span>

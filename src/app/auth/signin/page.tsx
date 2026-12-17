@@ -1,11 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { safeCallbackUrl } from '@/lib/validation'
 
-export default function SignIn() {
+function SignInForm() {
+  const searchParams = useSearchParams()
+  // Where to return after signing in, e.g. /checkout
+  const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'))
+  const justRegistered = searchParams.get('registered') === '1'
+  const signUpHref = callbackUrl === '/' ? '/auth/signup' : `/auth/signup?callbackUrl=${encodeURIComponent(callbackUrl)}`
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -27,7 +33,7 @@ export default function SignIn() {
       if (result?.error) {
         setError('Invalid email or password')
       } else {
-        router.push('/')
+        router.push(callbackUrl)
         router.refresh()
       }
     } catch {
@@ -45,7 +51,7 @@ export default function SignIn() {
         </h2>
         <p className="mt-2 text-center text-sm text-gray-600">
           Or{' '}
-          <Link href="/auth/signup" className="font-medium text-green-600 hover:text-green-500">
+          <Link href={signUpHref} className="font-medium text-green-600 hover:text-green-500">
             create a new account
           </Link>
         </p>
@@ -54,6 +60,12 @@ export default function SignIn() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
           <form className="space-y-6" onSubmit={handleSubmit}>
+            {justRegistered && !error && (
+              <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-md">
+                Your account has been created. Please sign in.
+              </div>
+            )}
+
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
                 {error}
@@ -139,7 +151,7 @@ export default function SignIn() {
 
             <div className="mt-6">
               <Link
-                href="/auth/signup"
+                href={signUpHref}
                 className="w-full flex justify-center py-2 px-4 border border-green-600 rounded-md shadow-sm text-sm font-medium text-green-600 bg-white hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
               >
                 Create new account
@@ -149,5 +161,14 @@ export default function SignIn() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function SignIn() {
+  // useSearchParams needs a Suspense boundary in Next.js
+  return (
+    <Suspense fallback={null}>
+      <SignInForm />
+    </Suspense>
   )
 }
