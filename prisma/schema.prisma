@@ -1,0 +1,170 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("customer") // "customer" or "admin"
+  accounts      Account[]
+  sessions      Session[]
+  orders        Order[]
+  wishlist      WishlistItem[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  stock       Int         @default(0)
+  images      String // JSON string of image URLs
+  category    String      // "pickle" or "other"
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+  wishlist    WishlistItem[]
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id])
+  total     Float
+  status    String      @default("pending") // "pending", "paid", "shipped", "delivered"
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id              String  @id @default(cuid())
+  orderId         String
+  order           Order   @relation(fields: [orderId], references: [id])
+  productId       String
+  product         Product @relation(fields: [productId], references: [id])
+  quantity        Int
+  packagingNote   String?
+}
+
+model WishlistItem {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+model Courier {
+  id    String  @id @default(cuid())
+  name  String
+  phone String?
+  email String?
+  notes String?
+}
+
+model Language {
+  id           String         @id @default(cuid())
+  code         String         @unique // e.g., "en-US", "hi-IN", "gu-IN"
+  name         String         // e.g., "English (US)", "Hindi", "Gujarati"
+  isDefault    Boolean        @default(false)
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  languageTexts LanguageText[]
+}
+
+model LanguageText {
+  id         String   @id @default(cuid())
+  textKey    String   // e.g., "DayToDayItems", "WelcomeMessage"
+  textValue  String   // The actual translated text
+  languageId String
+  language   Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([textKey, languageId])
+}
+
+/// Stores customer requests to be notified when a product becomes available.
+model AvailabilitySubscription {
+  id        String   @id @default(cuid())
+  productId String
+  email     String?
+  phone     String?
+  status    String   @default("pending") // pending, sent, failed, cancelled
+  createdAt DateTime @default(now())
+  sentAt    DateTime?
+
+  @@index([productId])
+}
+
+/// Tracks visitor engagement for delayed marketing messages
+model VisitorEngagement {
+  id            String   @id @default(cuid())
+  phone         String?
+  email         String?
+  sessionId     String?
+  lastVisit     DateTime @default(now())
+  productViewed String?
+  marketingSent Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([phone])
+  @@index([email])
+  @@index([marketingSent, createdAt])
+}
