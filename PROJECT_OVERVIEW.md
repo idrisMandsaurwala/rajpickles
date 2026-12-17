@@ -2,7 +2,9 @@
 
 RajPickles is an online shop for traditional Indian pickles and everyday cooking items. This document covers what has been built so far, what each part of the tech stack does and why it is used, and what is still unfinished.
 
-**Status (17 December 2026):** working storefront prototype. Browsing, search, cart, wishlist, the contact form and back-in-stock alerts work. Sign-in, checkout and multi-language support are not finished yet (see [Known gaps](#known-gaps-and-next-steps)).
+To run the project on a computer, follow [SETUP.md](SETUP.md).
+
+**Status (17 December 2026):** working storefront prototype. Browsing, search, cart, wishlist, accounts with password sign-in, the contact form and back-in-stock alerts work, and the production build passes. Checkout and multi-language support are not finished yet (see [Known gaps](#known-gaps-and-next-steps)).
 
 ---
 
@@ -22,10 +24,17 @@ RajPickles is an online shop for traditional Indian pickles and everyday cooking
 | `/contact` | Contact form that emails the shop owner. |
 | `/sitemap.xml`, `/robots.txt` | Generated for search engines. The sitemap lists every product page. |
 
+The navbar has links to every page, cart and wishlist counters, and a language switcher. It shows the signed-in customer's name and a Sign Out button. On phones, the menu button opens a drop-down menu with the same links.
+
 ### Shopping
 - **Catalogue:** 14 products (10 pickles, 4 day-to-day items), defined in `src/data/productData.ts`. Each product has a price for a base weight, stock level, ingredients, shelf life and an optional "coming soon" flag.
 - **Cart and wishlist:** stored in the browser's `localStorage`, so they survive page reloads without an account. The navbar shows a badge with the item count for each.
 - **Price by weight:** when a customer picks a different weight on the product page, the price scales from the base weight (for example, 1kg costs twice the 500g price).
+
+### Accounts
+- **Registration** (`POST /api/auth/register`) checks the name, email and password, then stores the password as a bcrypt hash. The plain password is never saved. Passwords must be 8 to 72 bytes long (bcrypt ignores anything past 72 bytes). Emails are stored in lower case, so `Name@Example.com` and `name@example.com` are the same account.
+- **Sign-in** uses NextAuth (Auth.js v5) with email and password. It compares the password with the stored hash. A wrong password and an unknown email give the same error and take the same time, so the sign-in form cannot be used to find out which emails have accounts.
+- **Sessions** are signed tokens (JWT) that last 30 days and carry the user's ID and `role` (`customer` or `admin`).
 
 ### Back-in-stock notifications
 1. On an unavailable product, the customer leaves an email address and/or phone number. `POST /api/notify` saves the request in the database and ignores duplicates.
@@ -35,7 +44,7 @@ RajPickles is an online shop for traditional Indian pickles and everyday cooking
 ### Follow-up marketing
 - `POST /api/visitor/track` records a visitor (by phone, email or session ID) and the product they viewed.
 - `POST /api/marketing/send-delayed` is meant to run on a schedule (for example, an hourly cron job). It sends one marketing SMS or email to visitors who visited more than 30 minutes ago and have not been messaged yet, 50 at a time. It requires the `x-cron-secret` header to match `CRON_SECRET`.
-- No page calls the tracking endpoint yet.
+- No page calls the tracking endpoint yet (see Known gaps).
 
 ### Contact form
 `POST /api/contact` validates the name, email and message, escapes any HTML, and emails the message to `CONTACT_TO_EMAIL`. If no email provider is configured, it logs the message on the server and still reports success to the visitor.
@@ -47,17 +56,12 @@ RajPickles is an online shop for traditional Indian pickles and everyday cooking
 
 Both call the providers' REST APIs directly with `fetch`, so no provider SDK packages are installed.
 
-### Accounts
-- NextAuth (Auth.js v5) with an email-and-password ("credentials") sign-in, sessions stored as signed tokens (JWT), and a `role` of `customer` or `admin` carried in the session.
-- `POST /api/auth/register` creates the user account.
-- **Passwords are not saved or checked yet** (see Known gaps).
-
 ### Database
-The Prisma schema (`prisma/schema.prisma`) defines these tables, created by three migrations:
+The Prisma schema (`prisma/schema.prisma`) defines these tables, created by four migrations:
 
 | Area | Tables |
 |---|---|
-| Accounts | `User`, `Account`, `Session`, `VerificationToken` |
+| Accounts | `User` (including `passwordHash`), `Account`, `Session`, `VerificationToken` |
 | Shop | `Product`, `Order`, `OrderItem`, `WishlistItem`, `Courier` |
 | Translations | `Language`, `LanguageText` |
 | Notifications and marketing | `AvailabilitySubscription`, `VisitorEngagement` |
@@ -70,9 +74,37 @@ Only users, back-in-stock requests and visitor records are written to the databa
 
 ### SEO and performance
 - Page titles and descriptions per page, plus Open Graph and Twitter metadata per product.
-- Generated `sitemap.xml` and `robots.txt`, refreshed daily.
+- Generated `sitemap.xml` and `robots.txt`, plus the About and Help pages, are cached and refreshed daily.
 - `next.config.ts` serves images as AVIF/WebP and optimises package imports.
 - `GET /api/placeholder/[width]/[height]` returns a grey SVG placeholder image, cached for a year, until real product photos are added.
+
+---
+
+## Changes on 17 December 2026
+
+**Sign-in and accounts**
+- Passwords are now saved as bcrypt hashes and checked at sign-in. Before this, any password was accepted.
+- Emails are stored in lower case. The minimum password length is now 8 characters.
+- The navbar shows who is signed in and has a Sign Out button.
+
+**Build and code fixes**
+- The production build (`npm run build`) passes. Fixed along the way:
+  - all TypeScript errors
+  - all ESLint errors
+  - a React hook called after an early return on the product page, which could crash the page
+  - invalid cache settings on the Contact, About and Help pages
+  - the shop page's missing Suspense boundary
+- All server code now uses the shared database client in `src/lib/prisma.ts`.
+- The mobile menu button now opens a working menu.
+
+**Database**
+- The `VisitorEngagement` table was in the schema but had never been migrated. It is now created by the `add_user_password_hash` migration, so visitor tracking works on a fresh database.
+
+**Setup**
+- The Prisma command-line tool is now a project dependency, pinned to the same version as the Prisma client.
+- `npm install` now generates the database client automatically.
+- `.env.example` now includes `AUTH_SECRET` and leaves the optional email and SMS keys blank.
+- Added [SETUP.md](SETUP.md), a step-by-step guide for running the project on a new computer.
 
 ---
 
@@ -81,14 +113,14 @@ Only users, back-in-stock requests and visitor records are written to the databa
 | Layer | Technology | What it does in this project |
 |---|---|---|
 | Framework | **Next.js 15.4** (App Router) | One project holds the pages, layouts and API endpoints. Each folder under `src/app` becomes a URL. Pages are rendered on the server, which helps search engines index them. The dev server uses Turbopack for fast reloads. |
-| UI library | **React 19.1** | Builds the interface from components. Interactive parts are client components (`'use client'`). Cart, wishlist and language state are shared through React Context. |
+| UI library | **React 19.1** | Builds the interface from components. Interactive parts are client components (`'use client'`). Cart, wishlist, language and session state are shared through React Context. |
 | Language | **TypeScript 5** | Adds static types to both the front end and the API code, so many mistakes are caught before the code runs. `@/` is a shortcut for `src/`. |
 | Styling | **Tailwind CSS 4** | Styles are written as utility classes directly in the markup (for example `bg-green-600 px-4`), so there are almost no separate CSS files. |
 | Font | **Inter** via `next/font` | The font is downloaded at build time and served by the site itself, which avoids layout shifts while it loads. |
 | Database | **SQLite** | A single-file database that needs no server, which keeps local development simple. Moving to PostgreSQL later only needs a change to `schema.prisma` and `DATABASE_URL`. |
-| Database access | **Prisma 6.12** | The data model is written once in `schema.prisma`. Prisma generates a typed client for queries and manages migrations (versioned database changes). `src/lib/prisma.ts` keeps a single client while the dev server hot-reloads. |
-| Authentication | **NextAuth.js (Auth.js) v5 beta** + `@auth/prisma-adapter` | Handles sign-in, sign-out and sessions through `/api/auth/*`. The adapter stores users in the database through Prisma. |
-| Password hashing | **bcryptjs** | Hashes passwords with bcrypt. Pure JavaScript, so it needs no native build tools. |
+| Database access | **Prisma 6.12** | The data model is written once in `schema.prisma`. Prisma generates a typed client for queries and manages migrations (versioned database changes). `src/lib/prisma.ts` holds the single shared client. |
+| Authentication | **NextAuth.js (Auth.js) v5 beta** + `@auth/prisma-adapter` | Handles sign-in, sign-out and sessions through `/api/auth/*`. The adapter connects it to the database through Prisma. |
+| Password hashing | **bcryptjs** | Hashes passwords with bcrypt (cost 12), which is deliberately slow to make stolen hashes hard to crack. Pure JavaScript, so it needs no native build tools. |
 | Email | **SendGrid** or **Resend** | Sends contact-form messages, back-in-stock alerts and marketing emails. |
 | SMS | **Twilio** | Sends back-in-stock alerts and marketing texts. |
 | Code quality | **ESLint 9** with `eslint-config-next` | Checks the code for common mistakes and Next.js best practices (`npm run lint`). |
@@ -107,16 +139,18 @@ rajpickles/
 │   ├── app/                   Pages and API endpoints (one folder per URL)
 │   │   ├── api/               Server endpoints (auth, contact, notify, marketing, admin, placeholder)
 │   │   ├── shop/  product/  cart/  wishlist/  auth/  about/  contact/  help/
-│   │   ├── layout.tsx         Shared layout: navbar and the language, wishlist and cart providers
+│   │   ├── layout.tsx         Shared layout: navbar plus session, language, wishlist and cart providers
 │   │   ├── sitemap.ts         Generates sitemap.xml
 │   │   └── robots.ts          Generates robots.txt
 │   ├── components/            Navbar, language switcher, notify form, price filter, pagination
 │   ├── contexts/              Cart and wishlist state
 │   ├── data/productData.ts    Product catalogue
 │   ├── hooks/useLanguage.ts   Hook for reading translated text
-│   ├── lib/                   Auth setup, Prisma client, email/SMS helpers, language service
-│   └── locales/en.json        English UI text
+│   ├── lib/                   Auth setup, Prisma client, input validation, email/SMS helpers, language service
+│   ├── locales/en.json        English UI text
+│   └── types/                 Extra TypeScript types (adds id and role to the session)
 ├── .env.example               Template for environment variables
+├── SETUP.md                   How to run the project on a new computer
 └── next.config.ts             Next.js settings
 ```
 
@@ -124,12 +158,13 @@ rajpickles/
 
 ## Environment variables
 
-Copy `.env.example` to `.env` and fill in the values. The `.env` file is ignored by git.
+Copy `.env.example` to `.env` and fill in the values. The `.env` file is ignored by git. [SETUP.md](SETUP.md) explains each step.
 
 | Variable | Needed for |
 |---|---|
+| `AUTH_SECRET` | **Required.** Signs session tokens. Without it, sign-in fails |
+| `AUTH_TRUST_HOST` | Set to `true` when running a production build outside Vercel |
 | `NEXT_PUBLIC_SITE_URL` | Links in emails and SMS, the sitemap and social-sharing metadata |
-| `AUTH_SECRET` | Signing session tokens (NextAuth) |
 | `DATABASE_URL` | Database location (`file:./dev.db` creates `prisma/dev.db`) |
 | `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL` | Sending email through SendGrid (preferred) |
 | `RESEND_API_KEY` | Sending email through Resend (fallback) |
@@ -138,20 +173,7 @@ Copy `.env.example` to `.env` and fill in the values. The `.env` file is ignored
 | `ADMIN_NOTIFY_TOKEN` | Protecting the admin stock-update and notify-trigger endpoints |
 | `CRON_SECRET` | Protecting the scheduled marketing endpoint |
 
-Email and SMS are optional for local development: without them, the contact form logs messages to the server console.
-
----
-
-## Running locally
-
-Requires Node.js 20 or later.
-
-```bash
-npm install
-cp .env.example .env      # then fill in the values
-npx prisma migrate dev    # creates prisma/dev.db and generates the Prisma client
-npm run dev               # http://localhost:3000
-```
+Email and SMS are optional for local development: left blank, the contact form logs messages to the server console.
 
 Example: mark a product as back in stock and alert everyone waiting for it.
 
@@ -166,14 +188,13 @@ curl -X POST http://localhost:3000/api/admin/product/update \
 
 ## Known gaps and next steps
 
-1. **Sign-in accepts any password.** The sign-in check looks the user up by email only. Registration hashes the password but does not save it, because the `User` table has no password column. Fix: add a `passwordHash` column, save it at registration, and compare it with `bcrypt.compare` at sign-in.
-2. **The type check fails.** `npx tsc --noEmit` reports 8 errors, and `npm run build` runs the same check, so the build stops until they are fixed:
-   - `src/hooks/useLanguage.ts`: `useLanguageTexts` is missing its imports (`useState`, `useEffect`, `getLanguageTexts`, `LanguageKeyType`).
-   - `src/lib/auth.ts`: `role` is not declared on the NextAuth `User` and session types (needs a type declaration), and `signUp` is not a valid NextAuth `pages` option.
-3. **Checkout is simulated.** No order is saved and no payment is taken.
-4. **Products are not in the database.** The catalogue is a static file, so the admin stock update sends the alerts but does not change any stock level.
-5. **Visitor tracking is not connected.** No page calls `/api/visitor/track` yet, so the follow-up marketing has no one to message.
-6. **Only English.** The UI text lives in two places (`languageService.ts` and `en.json`) and should be merged before more languages are added. The `Language` tables are ready for this.
-7. **Duplicate database clients.** `src/lib/auth.ts` and the register endpoint each create their own Prisma client instead of using the shared one in `src/lib/prisma.ts`.
-8. **The mobile menu button does nothing yet.**
-9. **No automated tests.**
+These need a decision or new features rather than a fix:
+
+1. **Checkout is simulated.** No order is saved and no payment is taken. This needs a choice of payment method (for example, Stripe or cash on delivery).
+2. **Products are not in the database.** The catalogue is a static file, so the admin stock update sends the alerts but does not change any stock level. Moving products into the `Product` table would also make checkout possible, because orders link to products.
+3. **Visitor tracking is not connected.** No page calls `/api/visitor/track` yet, so the follow-up marketing has no one to message. Before connecting it, add a clear marketing-consent checkbox: UK and EU rules require consent before sending marketing texts or emails.
+4. **Only English.** The UI text lives in two places (`languageService.ts` and `en.json`) and should be merged before more languages are added. The `Language` tables are ready for this.
+5. **Password reset is missing.** The "Forgot your password?" link and the "Remember me" checkbox on the sign-in page do nothing yet. Password reset needs email sending to be configured.
+6. **The sign-up confirmation is not shown.** After registering, the sign-in page receives an "Account created" message in its URL but does not display it.
+7. **No automated tests.**
+8. **Six lint warnings remain** (two unused variables and four React hook dependency hints). They do not stop the build.
