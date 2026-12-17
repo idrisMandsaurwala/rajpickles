@@ -74,7 +74,11 @@ Everything else can stay as it is for local development:
 npx prisma migrate dev
 ```
 
-This creates `prisma/dev.db`, a local SQLite database file, with all the tables. The database is not stored in git, so a new computer starts with an empty one. Accounts created on another laptop are not copied over.
+This creates `prisma/dev.db`, a local SQLite database file, with all the tables, and loads the starting product catalogue (14 products from `prisma/seed-data/products.json`).
+
+The database is not stored in git, so each computer has its own. Accounts, orders and stock changes made on another laptop are not copied over.
+
+If the shop page shows no products, run `npx prisma db seed`. It only adds products that are missing, so it is always safe to run.
 
 ---
 
@@ -92,7 +96,20 @@ Open **http://localhost:3000** in a browser. Changes to the code appear in the b
 
 1. The **Shop** page lists the products.
 2. Go to **Sign In → Create new account** and register (the password needs at least 8 characters).
-3. Sign in with the new account. The navbar should show your name and a **Sign Out** button.
+3. Sign in with the new account. The navbar should show your name, **My Orders** and a **Sign Out** button.
+4. Add a product to the cart, open the cart and click **Proceed to Checkout**. Fill in a delivery address and place the order. It appears under **My Orders**.
+
+---
+
+## 8. Make yourself an admin (to manage orders)
+
+Customers pay cash on delivery, so the shop owner needs to see and update orders. Register an account on the site first, then run:
+
+```powershell
+npm run make-admin -- you@example.com
+```
+
+Sign out and sign in again. An **Admin** link appears in the navbar and opens the orders page (`/admin/orders`). There you can mark each order as confirmed, on its way, delivered (which records the cash as paid) or cancelled (which puts the items back into stock).
 
 ---
 
@@ -106,7 +123,9 @@ Open **http://localhost:3000** in a browser. Changes to the code appear in the b
 | `npm run lint` | Check the code for common mistakes |
 | `npm run typecheck` | Check TypeScript types |
 | `npx prisma migrate dev` | Apply database changes after pulling new code, or create a new migration after editing `prisma/schema.prisma` |
-| `npx prisma studio` | Open a browser tool to view and edit the database |
+| `npx prisma db seed` | Add any missing products from `prisma/seed-data/products.json` (never changes existing ones) |
+| `npm run make-admin -- you@example.com` | Give an account access to the admin orders page |
+| `npx prisma studio` | Open a browser tool to view and edit the database, for example to change prices or stock |
 
 ## Getting the latest code later
 
@@ -114,6 +133,7 @@ Open **http://localhost:3000** in a browser. Changes to the code appear in the b
 git pull                  # download the latest changes
 npm install               # install any new packages
 npx prisma migrate dev    # apply any new database changes
+npx prisma db seed        # add any new products
 npm run dev
 ```
 
@@ -130,6 +150,8 @@ npm run dev
 | `npm start` sign-in fails with `UntrustedHost` | Add `AUTH_TRUST_HOST=true` to `.env`. This is only needed for production builds. |
 | `Port 3000 is in use` | Stop the other program, or run `npm run dev -- -p 3001` and set `NEXT_PUBLIC_SITE_URL=http://localhost:3001` in `.env`. |
 | Warning "Found multiple lockfiles" | There is a stray `package-lock.json` in a folder *above* the project. Delete that stray one, not the one inside `rajpickles`. |
-| Database errors after pulling new code | Run `npx prisma migrate dev`. To start over with an empty database, delete `prisma/dev.db` and run it again. |
+| Database errors after pulling new code | Run `npx prisma migrate dev`. To start over with a fresh database, delete `prisma/dev.db` and run it again. |
+| The shop shows no products | Run `npx prisma db seed`. |
+| No **Admin** link after running `make-admin` | Sign out and sign in again. |
 
 For what the project does and how it is built, see [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).
