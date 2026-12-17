@@ -1,3 +1,8 @@
+# rajpickles
+Pickles website
+
+See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for what has been built, the tech stack and known gaps.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
