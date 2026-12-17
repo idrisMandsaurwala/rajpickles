@@ -164,7 +164,7 @@ export default function Shop() {
             />
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value as any)}
+              onChange={(e) => setSort(e.target.value as typeof sort)}
               className="w-full sm:w-64 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
             >
               <option value="relevance">{en.shop.sortRelevance}</option>

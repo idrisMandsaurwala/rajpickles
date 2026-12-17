@@ -1,10 +1,13 @@
 // HelpPage.tsx - FAQs and help information
-'use client'
-
 import type { Metadata } from 'next'
 import en from '@/locales/en.json'
 
 export const revalidate = 86400
+
+export const metadata: Metadata = {
+  title: 'Help | RajPickles',
+  description: en.help.subtitle,
+}
 
 export default function HelpPage() {
   const faqs = [

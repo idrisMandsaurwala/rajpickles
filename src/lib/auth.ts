@@ -1,10 +1,13 @@
 import NextAuth from "next-auth"
 import { PrismaAdapter } from "@auth/prisma-adapter"
-import { PrismaClient } from "@prisma/client"
 import CredentialsProvider from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
+import prisma from "@/lib/prisma"
+import { normalizeEmail } from "@/lib/validation"
 
-const prisma = new PrismaClient()
+// Compared against when no account matches the email, so a failed sign-in takes
+// the same time whether or not the account exists (prevents email discovery by timing).
+const DUMMY_PASSWORD_HASH = "$2b$12$mjUjyH7NhFVg5L7ujbeH/OHtitsEA3a59hmhvLxectNIX9ELlc7LK"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -16,22 +19,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
+        const email = typeof credentials?.email === "string" ? normalizeEmail(credentials.email) : ""
+        const password = typeof credentials?.password === "string" ? credentials.password : ""
+
+        if (!email || !password) {
           return null
         }
 
         const user = await prisma.user.findUnique({
-          where: {
-            email: credentials.email as string
-          }
+          where: { email }
         })
 
-        if (!user) {
+        const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH)
+
+        if (!user || !user.passwordHash || !passwordMatches) {
           return null
         }
 
-        // For now, we'll implement password checking later
-        // This is a placeholder that accepts any password
         return {
           id: user.id,
           email: user.email,
@@ -52,15 +56,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token
     },
     async session({ session, token }) {
-      if (token) {
-        session.user.id = token.sub!
-        session.user.role = token.role as string
+      if (token.sub) {
+        session.user.id = token.sub
       }
+      session.user.role = token.role ?? "customer"
       return session
     }
   },
   pages: {
-    signIn: "/auth/signin",
-    signUp: "/auth/signup"
+    signIn: "/auth/signin"
   }
 })

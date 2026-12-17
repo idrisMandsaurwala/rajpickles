@@ -28,8 +28,9 @@ export default function SignIn() {
         setError('Invalid email or password')
       } else {
         router.push('/')
+        router.refresh()
       }
-    } catch (error) {
+    } catch {
       setError('Something went wrong. Please try again.')
     } finally {
       setIsLoading(false)

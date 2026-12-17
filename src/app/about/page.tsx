@@ -1,11 +1,14 @@
 // AboutPage.tsx - Company story, mission, and CTA
-'use client'
-
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import en from '@/locales/en.json'
 
 export const revalidate = 86400 // Revalidate once per day
+
+export const metadata: Metadata = {
+  title: 'About Us | RajPickles',
+  description: en.about.subtitle,
+}
 
 export default function AboutPage() {
   return (

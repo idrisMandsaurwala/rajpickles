@@ -19,6 +19,7 @@ model User {
   email         String?   @unique
   emailVerified DateTime?
   image         String?
+  passwordHash  String?   // bcrypt hash; null for accounts created before passwords were stored
   role          String    @default("customer") // "customer" or "admin"
   accounts      Account[]
   sessions      Session[]

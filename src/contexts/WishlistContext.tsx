@@ -35,7 +35,7 @@ export function WishlistProvider({ children }: WishlistProviderProps) {
       try {
         const parsedWishlist = JSON.parse(savedWishlist)
         // Convert date strings back to Date objects
-        const wishlistWithDates = parsedWishlist.map((item: any) => ({
+        const wishlistWithDates = parsedWishlist.map((item: Omit<WishlistItem, 'addedAt'> & { addedAt: string }) => ({
           ...item,
           addedAt: new Date(item.addedAt)
         }))

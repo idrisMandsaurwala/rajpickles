@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import { productCatalog } from '@/data/productData'
 
 export async function generateMetadata(
-  { params }: { params: { productId: string } }
+  { params }: { params: Promise<{ productId: string }> }
 ): Promise<Metadata> {
+  const { productId } = await params
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-  const product = productCatalog.find(p => p.id === params.productId)
+  const product = productCatalog.find(p => p.id === productId)
 
   if (!product) {
     const title = 'Product Not Found | RajPickles'
@@ -16,7 +17,7 @@ export async function generateMetadata(
       openGraph: {
         title,
         description,
-        url: `${baseUrl}/product/${params.productId}`,
+        url: `${baseUrl}/product/${productId}`,
         type: 'website',
       },
       twitter: {

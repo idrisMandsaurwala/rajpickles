@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { validatePassword, PASSWORD_MIN_LENGTH } from '@/lib/validation'
 
 export default function SignUp() {
   const [formData, setFormData] = useState({
@@ -34,8 +35,9 @@ export default function SignUp() {
       return
     }
 
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters long')
+    const passwordError = validatePassword(formData.password)
+    if (passwordError) {
+      setError(passwordError)
       setIsLoading(false)
       return
     }
@@ -59,7 +61,7 @@ export default function SignUp() {
         const data = await response.json()
         setError(data.message || 'Something went wrong')
       }
-    } catch (error) {
+    } catch {
       setError('Something went wrong. Please try again.')
     } finally {
       setIsLoading(false)
@@ -141,7 +143,7 @@ export default function SignUp() {
                   className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500"
                 />
               </div>
-              <p className="mt-1 text-sm text-gray-500">Must be at least 6 characters long</p>
+              <p className="mt-1 text-sm text-gray-500">Must be at least {PASSWORD_MIN_LENGTH} characters long</p>
             </div>
 
             <div>

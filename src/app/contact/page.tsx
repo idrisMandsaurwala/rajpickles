@@ -4,8 +4,6 @@
 import { useState } from 'react'
 import en from '@/locales/en.json'
 
-export const revalidate = 0 // do not cache this page content aggressively due to form
-
 export default function ContactPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -32,9 +30,9 @@ export default function ContactPage() {
       setName('')
       setEmail('')
       setMessage('')
-    } catch (err: any) {
+    } catch (err) {
       setStatus('error')
-      setError(err?.message || 'Something went wrong')
+      setError(err instanceof Error ? err.message : 'Something went wrong')
     }
   }
 

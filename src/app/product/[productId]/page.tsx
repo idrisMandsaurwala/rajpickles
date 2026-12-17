@@ -8,7 +8,6 @@ import { getProductById, type ProductItem } from '@/data/productData'
 import { useCart } from '@/contexts/CartContext'
 import { useWishlist } from '@/contexts/WishlistContext'
 import NotifyForm from '@/components/notify-form'
-import en from '@/locales/en.json'
 
 interface QuantityOption {
   value: number
@@ -41,12 +40,41 @@ export default function ProductDetailPage() {
   const [isAddingToWishlist, setIsAddingToWishlist] = useState(false)
   const [showWishlistMessage, setShowWishlistMessage] = useState('')
 
+  // Hooks must run on every render, so these are computed before the "not found" early return
+  const totalPriceDisplay = useMemo(() => {
+    if (!product) return ''
+    const baseWeight = parseFloat(product.weight.replace(/[^\d.]/g, '')) / 1000 // Convert to kg
+    const multiplier = selectedQuantity.value / baseWeight
+    return (product.price * multiplier).toFixed(2)
+  }, [product, selectedQuantity])
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+
+  const productJsonLd = useMemo(() => product && ({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description,
+    image: product.images,
+    sku: product.id,
+    brand: { '@type': 'Brand', name: 'RajPickles' },
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'USD',
+      price: product.price.toFixed(2),
+      availability: (product.stock > 0 && !product.isComingSoon)
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+      url: `${siteUrl}/product/${product.id}`,
+    },
+  }), [product, siteUrl])
+
   if (!product) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-800 mb-4">Product Not Found</h1>
-          <p className="text-gray-600 mb-6">The product you're looking for doesn't exist.</p>
+          <p className="text-gray-600 mb-6">The product you&apos;re looking for doesn&apos;t exist.</p>
           <Link 
             href="/shop" 
             className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
@@ -104,33 +132,6 @@ export default function ProductDetailPage() {
       setIsAddingToWishlist(false)
     }
   }
-
-  const totalPriceDisplay = useMemo(() => {
-    const baseWeight = parseFloat(product.weight.replace(/[^\d.]/g, '')) / 1000 // Convert to kg
-    const multiplier = selectedQuantity.value / baseWeight
-    return (product.price * multiplier).toFixed(2)
-  }, [product, selectedQuantity])
-
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-
-  const productJsonLd = useMemo(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: product.description,
-    image: product.images,
-    sku: product.id,
-    brand: { '@type': 'Brand', name: 'RajPickles' },
-    offers: {
-      '@type': 'Offer',
-      priceCurrency: 'USD',
-      price: product.price.toFixed(2),
-      availability: (product.stock > 0 && !product.isComingSoon)
-        ? 'https://schema.org/InStock'
-        : 'https://schema.org/OutOfStock',
-      url: `${siteUrl}/product/${product.id}`,
-    },
-  }), [product, siteUrl])
 
   return (
     <div className="min-h-screen bg-white">
@@ -283,7 +284,7 @@ export default function ProductDetailPage() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Specify how you'd like your order packaged (e.g., number of containers, portion sizes)
+                  Specify how you&apos;d like your order packaged (e.g., number of containers, portion sizes)
                 </p>
               </div>
             </div>

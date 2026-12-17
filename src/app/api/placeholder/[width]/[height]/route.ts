@@ -4,10 +4,11 @@ export const revalidate = 31536000 // 1 year
 
 export async function GET(
   _req: Request,
-  { params }: { params: { width: string; height: string } }
+  { params }: { params: Promise<{ width: string; height: string }> }
 ) {
-  const w = Math.max(1, Math.min(4000, parseInt(params.width, 10) || 400))
-  const h = Math.max(1, Math.min(4000, parseInt(params.height, 10) || 400))
+  const { width, height } = await params
+  const w = Math.max(1, Math.min(4000, parseInt(width, 10) || 400))
+  const h = Math.max(1, Math.min(4000, parseInt(height, 10) || 400))
 
   const bg = '#e5e7eb'
   const fg = '#374151'

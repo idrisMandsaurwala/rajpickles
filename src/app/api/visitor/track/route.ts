@@ -1,5 +1,6 @@
 // API to track visitor engagement for delayed marketing
 import { NextResponse } from 'next/server'
+import type { Prisma } from '@prisma/client'
 import prisma from '@/lib/prisma'
 
 export const runtime = 'nodejs'
@@ -13,8 +14,7 @@ export async function POST(req: Request) {
     }
 
     // Upsert visitor engagement record
-    const identifier = phone || email || sessionId
-    const where: any = {}
+    const where: Prisma.VisitorEngagementWhereInput = {}
     if (phone) where.phone = phone
     else if (email) where.email = email
     else if (sessionId) where.sessionId = sessionId

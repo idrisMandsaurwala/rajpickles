@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import { CartProvider } from "@/contexts/CartContext";
 import { WishlistProvider } from "@/contexts/WishlistContext";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { SessionProvider } from "next-auth/react";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -21,16 +22,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <LanguageProvider>
-          <WishlistProvider>
-            <CartProvider>
-              <Navbar />
-              <main className="min-h-screen">
-                {children}
-              </main>
-            </CartProvider>
-          </WishlistProvider>
-        </LanguageProvider>
+        <SessionProvider>
+          <LanguageProvider>
+            <WishlistProvider>
+              <CartProvider>
+                <Navbar />
+                <main className="min-h-screen">
+                  {children}
+                </main>
+              </CartProvider>
+            </WishlistProvider>
+          </LanguageProvider>
+        </SessionProvider>
       </body>
     </html>
   );

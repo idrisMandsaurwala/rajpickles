@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import type { Prisma } from '@prisma/client'
 import prisma from '@/lib/prisma'
 import { productCatalog } from '@/data/productData'
 
@@ -35,14 +36,15 @@ export async function POST(req: Request) {
     const product = productCatalog.find(p => p.id === productId)
 
     // Upsert-ish: avoid duplicate pending entries for the same product/email or product/phone
+    const contactMatches: Prisma.AvailabilitySubscriptionWhereInput[] = []
+    if (email) contactMatches.push({ email })
+    if (phone) contactMatches.push({ phone })
+
     const existing = await prisma.availabilitySubscription.findFirst({
       where: {
         productId,
         status: 'pending',
-        OR: [
-          email ? { email } : undefined,
-          phone ? { phone } : undefined,
-        ].filter(Boolean) as any
+        OR: contactMatches
       }
     })
 

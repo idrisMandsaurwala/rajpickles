@@ -43,9 +43,9 @@ export default function NotifyForm({ productId, onClose }: NotifyFormProps) {
       setTimeout(() => {
         if (onClose) onClose()
       }, 1200)
-    } catch (err: any) {
+    } catch (err) {
       setStatus("error")
-      setError(err?.message || en.notify.error)
+      setError(err instanceof Error ? err.message : en.notify.error)
     }
   }
 
